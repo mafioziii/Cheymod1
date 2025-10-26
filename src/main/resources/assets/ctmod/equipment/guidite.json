@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "ctmod:guidite"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "ctmod:guidite1"
+      }
+    ]
+  }
+}

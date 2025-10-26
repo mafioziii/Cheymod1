@@ -1,0 +1,136 @@
+Структура папок:
+text
+src/main/java/com/ctmod/particle/
+1. Создай класс анимированной частицы
+Файл: src/main/java/com/ctmod/particle/AnimatedBowExplosionParticle.java
+
+java
+package com.ctmod.particle;
+
+import net.minecraft.client.particle.AnimatedParticle;
+import net.minecraft.client.particle.SpriteProvider;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.DefaultParticleType;
+
+public class AnimatedBowExplosionParticle extends AnimatedParticle {
+
+    public AnimatedBowExplosionParticle(ClientWorld world, double x, double y, double z,
+                                       double velocityX, double velocityY, double velocityZ,
+                                       SpriteProvider spriteProvider) {
+        super(world, x, y, z, spriteProvider, 0.0F);
+
+        // Настройки частицы
+        this.maxAge = 30; // Время жизни в тиках
+        this.scale = 1.0F; // Начальный размер
+
+        // Цвет частицы (красный/оранжевый для взрыва)
+        this.red = 1.0F;
+        this.green = 0.4F;
+        this.blue = 0.1F;
+
+        // Скорость движения
+        this.velocityX = velocityX;
+        this.velocityY = velocityY;
+        this.velocityZ = velocityZ;
+
+        // Настройки анимации
+        this.setSpriteForAge(spriteProvider); // Устанавливаем начальный спрайт
+
+        // Опционально: гравитация и сопротивление воздуха
+        this.gravityStrength = 0.05F;
+        this.velocityMultiplier = 0.95F;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        // Обновляем спрайт для анимации
+        this.setSpriteForAge(this.spriteProvider);
+
+        // Меняем размер со временем
+        this.scale *= 0.95F;
+
+        // Меняем цвет со временем (от оранжевого к желтому)
+        if (this.age < this.maxAge * 0.7F) {
+            this.green += 0.02F;
+        } else {
+            // В конце жизни fade out
+            this.alpha = 1.0F - ((float)this.age / (float)this.maxAge);
+        }
+
+        // Добавляем случайное движение для эффекта взрыва
+        if (this.age < 10) {
+            this.velocityX += (this.random.nextFloat() - 0.5F) * 0.05F;
+            this.velocityY += (this.random.nextFloat() - 0.5F) * 0.05F;
+            this.velocityZ += (this.random.nextFloat() - 0.5F) * 0.05F;
+        }
+    }
+}
+2. Создай фабрику для анимированной частицы
+Файл: src/main/java/com/ctmod/particle/AnimatedBowExplosionFactory.java
+
+java
+package com.ctmod.particle;
+
+import net.minecraft.client.particle.ParticleFactory;
+import net.minecraft.client.particle.SpriteProvider;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.DefaultParticleType;
+
+public class AnimatedBowExplosionFactory implements ParticleFactory<DefaultParticleType> {
+    private final SpriteProvider spriteProvider;
+
+    public AnimatedBowExplosionFactory(SpriteProvider spriteProvider) {
+        this.spriteProvider = spriteProvider;
+    }
+
+    @Override
+    public AnimatedBowExplosionParticle createParticle(DefaultParticleType parameters, ClientWorld world,
+                                                      double x, double y, double z,
+                                                      double velocityX, double velocityY, double velocityZ) {
+        return new AnimatedBowExplosionParticle(world, x, y, z, velocityX, velocityY, velocityZ, this.spriteProvider);
+    }
+}
+3. Обнови клиентский класс
+Файл: src/main/java/com/ctmod/CTModClient.java
+
+java
+package com.ctmod;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import com.ctmod.particle.AnimatedBowExplosionFactory;
+
+public class CTModClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        // Регистрируем нашу анимированную фабрику частиц
+        ParticleFactoryRegistry.getInstance().register(CTMod.BOW_EXPLOSION_PARTICLE,
+            AnimatedBowExplosionFactory::new);
+    }
+}
+Преимущества AnimatedParticle:
+Автоматическая анимация - переключает спрайты по возрасту частицы
+
+Встроенные эффекты - уже имеет логику для плавного исчезновения
+
+Простота использования - легко настраивать последовательность анимации
+
+Чтобы добавить текстуры:
+Создай текстуры частиц в src/main/resources/assets/ctmod/textures/particle/
+
+Назови их как bow_explosion_0.png, bow_explosion_1.png, etc.
+
+Добавь JSON файл для частицы в src/main/resources/assets/ctmod/particles/bow_explosion.json
+
+json
+{
+  "textures": [
+    "ctmod:bow_explosion_0",
+    "ctmod:bow_explosion_1",
+    "ctmod:bow_explosion_2",
+    "ctmod:bow_explosion_3"
+  ]
+}
+Теперь у тебя есть анимированная частица с плавной сменой кадров!
